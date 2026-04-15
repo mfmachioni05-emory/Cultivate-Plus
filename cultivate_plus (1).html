@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cultivate+ | VEG ER for Pets</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f4f8; color: #1a1a2e; min-height: 100vh; }
+body::before { content: '🐾'; position: fixed; bottom: 20px; right: 24px; font-size: 48px; opacity: 0.06; pointer-events: none; z-index: 0; }
+
+.login-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: #1a1a2e; flex-direction: column; }
+.login-card { background: white; border-radius: 20px; padding: 2.5rem 2rem; width: 90%; max-width: 380px; text-align: center; }
+.login-logo { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 0.5rem; }
+.login-logo-icon { width: 44px; height: 44px; background: #c8102e; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.login-brand { font-size: 22px; font-weight: 800; color: #1a1a2e; }
+.login-brand span { color: #c8102e; }
+.login-sub { font-size: 13px; color: #8a96a4; margin-bottom: 1.5rem; margin-top: 6px; }
+.login-card input { width: 100%; padding: 12px 14px; border: 1.5px solid #e8edf2; border-radius: 10px; font-size: 15px; outline: none; margin-bottom: 12px; transition: border 0.2s; display: block; }
+.login-card input:focus { border-color: #185fa5; }
+.login-card .login-btn { width: 100%; padding: 12px; background: #c8102e; color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; }
+.login-card .login-btn:hover { background: #a00d24; }
+.login-error { color: #c8102e; font-size: 13px; margin-top: 10px; display: none; }
+
+nav { background: #1a1a2e; padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 60px; position: sticky; top: 0; z-index: 100; }
+.nav-logo { display: flex; align-items: center; gap: 10px; }
+.nav-brand { color: white; font-size: 18px; font-weight: 700; }
+.nav-brand span { color: #c8102e; }
+.nav-tabs { display: flex; gap: 4px; }
+.nav-tab { background: none; border: none; color: #aab4c4; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.2s; }
+.nav-tab:hover { background: rgba(255,255,255,0.08); color: white; }
+.nav-tab.active { background: #c8102e; color: white; }
+.nav-right { display: flex; align-items: center; gap: 12px; }
+.nav-user { color: #aab4c4; font-size: 13px; }
+.logout-btn { background: none; border: 1px solid #3a3a5a; color: #aab4c4; padding: 5px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+.logout-btn:hover { border-color: #c8102e; color: #c8102e; }
+
+.page { display: none; padding: 2rem; max-width: 1200px; margin: 0 auto; }
+.page.active { display: block; }
+.app-shell { display: none; }
+.app-shell.active { display: block; }
+
+.quote-banner { background: #1a1a2e; border-radius: 14px; padding: 1.5rem 2rem; margin-bottom: 2rem; position: relative; overflow: hidden; }
+.quote-banner::after { content: '🐾'; position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-size: 52px; opacity: 0.08; }
+.quote-text { color: white; font-size: 16px; font-style: italic; line-height: 1.6; margin-bottom: 6px; }
+.quote-author { color: #c8102e; font-size: 13px; font-weight: 600; }
+.quote-dots { display: flex; gap: 6px; margin-top: 10px; }
+.quote-dot { width: 7px; height: 7px; border-radius: 50%; background: #3a3a5a; cursor: pointer; transition: background 0.2s; border: none; }
+.quote-dot.active { background: #c8102e; }
+
+.page-header { margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+.page-header-text h1 { font-size: 26px; font-weight: 700; color: #1a1a2e; }
+.page-header-text p { color: #5a6a7a; margin-top: 4px; font-size: 15px; }
+
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin-bottom: 2rem; }
+.metric { background: white; border-radius: 12px; padding: 1.25rem; border: 1px solid #e8edf2; }
+.metric-label { font-size: 12px; color: #8a96a4; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+.metric-value { font-size: 28px; font-weight: 700; color: #1a1a2e; }
+.metric-value.red { color: #c8102e; }
+.metric-value.blue { color: #185fa5; }
+
+.card { background: white; border-radius: 12px; border: 1px solid #e8edf2; padding: 1.5rem; margin-bottom: 1.5rem; }
+.card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.card h2 { font-size: 17px; font-weight: 700; color: #1a1a2e; }
+
+table { width: 100%; border-collapse: collapse; }
+th { font-size: 12px; color: #8a96a4; text-transform: uppercase; letter-spacing: 0.5px; text-align: left; padding: 8px 12px; border-bottom: 2px solid #f0f4f8; }
+td { padding: 12px; border-bottom: 1px solid #f0f4f8; font-size: 14px; color: #1a1a2e; vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #fafbfc; }
+
+.level-badge { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; font-size: 12px; font-weight: 700; color: white; }
+.l1 { background: #b5d4f4; color: #0c447c; }
+.l2 { background: #378add; }
+.l3 { background: #185fa5; }
+.l4 { background: #0c447c; }
+.l5 { background: #c8102e; }
+
+.progress-wrap { background: #f0f4f8; border-radius: 999px; height: 8px; width: 120px; overflow: hidden; }
+.progress-bar { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #185fa5, #c8102e); transition: width 0.4s; }
+
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.2s; }
+.btn-primary { background: #c8102e; color: white; }
+.btn-primary:hover { background: #a00d24; }
+.btn-secondary { background: #185fa5; color: white; }
+.btn-secondary:hover { background: #0c447c; }
+.btn-ghost { background: white; color: #1a1a2e; border: 1px solid #e8edf2; }
+.btn-ghost:hover { background: #f0f4f8; }
+.btn-danger { background: #fff0f0; color: #c8102e; border: 1px solid #fdd; }
+.btn-danger:hover { background: #ffe0e0; }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label { font-size: 13px; font-weight: 600; color: #5a6a7a; }
+.form-group input, .form-group select, .form-group textarea { padding: 10px 12px; border: 1px solid #e8edf2; border-radius: 8px; font-size: 14px; color: #1a1a2e; background: white; outline: none; transition: border 0.2s; font-family: inherit; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #185fa5; }
+.form-full { grid-column: 1 / -1; }
+
+.action-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
+.action-card { border: 1px solid #e8edf2; border-radius: 10px; padding: 1rem; cursor: pointer; transition: all 0.2s; background: white; text-align: left; width: 100%; }
+.action-card:hover { border-color: #185fa5; background: #f0f6ff; }
+.action-card.selected { border-color: #c8102e; background: #fff5f6; }
+.action-pts { font-size: 20px; font-weight: 700; color: #c8102e; }
+.action-name { font-size: 13px; font-weight: 600; color: #1a1a2e; margin-top: 4px; }
+.action-tag { font-size: 11px; color: #8a96a4; margin-top: 2px; }
+
+.nurse-avatar { background: #1a1a2e; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; border-radius: 50%; flex-shrink: 0; }
+
+.rewards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 2rem; }
+.reward-card { background: white; border-radius: 12px; border: 1px solid #e8edf2; padding: 1.25rem; }
+.reward-level { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+.r1 .reward-level { color: #378add; }
+.r2 .reward-level { color: #185fa5; }
+.r3 .reward-level { color: #0c447c; }
+.r4 .reward-level { color: #793919; }
+.r5 .reward-level { color: #c8102e; }
+.reward-card h3 { font-size: 15px; font-weight: 700; color: #1a1a2e; margin-bottom: 6px; }
+.reward-card p { font-size: 13px; color: #5a6a7a; line-height: 1.5; }
+.reward-pts-req { font-size: 12px; color: #8a96a4; margin-top: 8px; }
+.reward-tag { display: inline-block; background: #f0f4f8; color: #5a6a7a; font-size: 11px; padding: 3px 8px; border-radius: 4px; margin-top: 6px; margin-right: 4px; }
+
+.activity-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f0f4f8; }
+.activity-item:last-child { border-bottom: none; }
+.activity-dot { width: 10px; height: 10px; border-radius: 50%; background: #185fa5; flex-shrink: 0; }
+.activity-text { flex: 1; font-size: 13px; color: #5a6a7a; }
+.activity-pts-badge { font-size: 12px; font-weight: 700; color: #c8102e; background: #fff5f6; padding: 3px 8px; border-radius: 6px; }
+
+.search-wrap { position: relative; margin-bottom: 1rem; }
+.search-wrap input { width: 100%; padding: 10px 12px 10px 36px; border: 1px solid #e8edf2; border-radius: 8px; font-size: 14px; outline: none; background: white; }
+.search-wrap input:focus { border-color: #185fa5; }
+.search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #8a96a4; font-size: 15px; }
+
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: white; border-radius: 16px; padding: 2rem; width: 90%; max-width: 500px; max-height: 90vh; overflow-y: auto; }
+.modal h2 { font-size: 20px; font-weight: 700; margin-bottom: 1.5rem; color: #1a1a2e; }
+.modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 1.5rem; }
+
+.toast { position: fixed; bottom: 2rem; right: 2rem; background: #1a1a2e; color: white; padding: 12px 20px; border-radius: 10px; font-size: 14px; font-weight: 500; z-index: 999; opacity: 0; transform: translateY(20px); transition: all 0.3s; pointer-events: none; }
+.toast.show { opacity: 1; transform: translateY(0); }
+
+.edit-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #f8f9fb; border-radius: 8px; margin-bottom: 8px; }
+.edit-item-info { flex: 1; }
+.edit-item-name { font-size: 14px; font-weight: 600; }
+.edit-item-sub { font-size: 12px; color: #8a96a4; }
+.paw-divider { text-align: center; color: #e8edf2; font-size: 18px; letter-spacing: 8px; margin: 1.5rem 0; }
+</style>
+</head>
+<body>
+
+<div class="login-screen" id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">🐾</div>
+      <span class="login-brand">VEG <span>Cultivate+</span></span>
+    </div>
+    <p class="login-sub">Manager portal — sign in to continue</p>
+    <input type="text" id="login-username" placeholder="Username" autocomplete="off">
+    <input type="password" id="login-password" placeholder="Password">
+    <button class="login-btn" onclick="doLogin()">Sign in 🐾</button>
+    <div class="login-error" id="login-error">Incorrect username or password. Please try again.</div>
+  </div>
+</div>
+
+<div class="app-shell" id="app-shell">
+  <nav>
+    <div class="nav-logo">
+      <span style="font-size:22px;">🐾</span>
+      <span class="nav-brand">VEG <span>Cultivate+</span></span>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" id="tab-manager" onclick="showPage('manager','tab-manager')">Manager View</button>
+      <button class="nav-tab" id="tab-log" onclick="showPage('log','tab-log')">Log Points</button>
+      <button class="nav-tab" id="tab-rewards" onclick="showPage('rewards','tab-rewards')">Rewards Catalog</button>
+    </div>
+    <div class="nav-right">
+      <span class="nav-user" id="nav-username"></span>
+      <button class="logout-btn" onclick="doLogout()">Sign out</button>
+    </div>
+  </nav>
+
+  <div class="page active" id="page-manager">
+    <div class="page-header">
+      <div class="page-header-text">
+        <h1>🐾 Team Overview</h1>
+        <p>Track your nursing team's progress and points across all levels</p>
+      </div>
+      <button class="btn btn-primary" onclick="openModal('add-nurse-modal')">+ Add nurse</button>
+    </div>
+    <div class="quote-banner">
+      <div class="quote-text" id="mq-text"></div>
+      <div class="quote-author" id="mq-author"></div>
+      <div class="quote-dots" id="mq-dots"></div>
+    </div>
+    <div class="metrics" id="overview-metrics"></div>
+    <div class="card">
+      <div class="card-header"><h2>Nursing Team</h2></div>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search nurses..." id="nurse-search" oninput="renderNurseTable()">
+      </div>
+      <table><thead><tr><th>Nurse</th><th>Level</th><th>Points</th><th>Progress</th><th>Base bump</th><th></th></tr></thead>
+      <tbody id="nurse-table-body"></tbody></table>
+    </div>
+  </div>
+
+  <div class="page" id="page-log">
+    <div class="page-header">
+      <div class="page-header-text">
+        <h1>🐾 Log Points</h1>
+        <p>Record completed activities and award points to nurses</p>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="openEditActivities()">✏️ Edit activities</button>
+    </div>
+    <div class="card">
+      <h2>Select nurse</h2>
+      <div class="form-group"><select id="log-nurse-select"></select></div>
+    </div>
+    <div class="card">
+      <h2>Select activity</h2>
+      <div class="action-grid" id="action-grid"></div>
+    </div>
+    <div class="card" id="log-confirm-card" style="display:none;">
+      <h2>Confirm & submit</h2>
+      <div id="log-summary" style="font-size:15px;color:#5a6a7a;margin-bottom:1rem;"></div>
+      <button class="btn btn-primary" onclick="submitPoints()">Award points ✓</button>
+    </div>
+  </div>
+
+  <div class="page" id="page-rewards">
+    <div class="page-header">
+      <div class="page-header-text">
+        <h1>🐾 Rewards Catalog</h1>
+        <p>What nurses unlock at each level of Cultivate+</p>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="openEditRewards()">✏️ Edit rewards</button>
+    </div>
+    <div class="quote-banner">
+      <div class="quote-text" id="rq-text"></div>
+      <div class="quote-author" id="rq-author"></div>
+      <div class="quote-dots" id="rq-dots"></div>
+    </div>
+    <div class="rewards-grid" id="rewards-grid"></div>
+    <div class="paw-divider">🐾 🐾 🐾</div>
+    <p style="text-align:center;font-size:13px;color:#8a96a4;padding-bottom:2rem;">Rewards are earned through growth, dedication, and clinical excellence.</p>
+  </div>
+</div>
+
+<!-- NURSE DETAIL MODAL -->
+<div class="modal-overlay" id="nurse-modal">
+  <div class="modal">
+    <div id="nurse-modal-content"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('nurse-modal')">Close</button>
+      <button class="btn btn-secondary btn-sm" onclick="goLogForNurse()">Log points ↗</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD NURSE MODAL -->
+<div class="modal-overlay" id="add-nurse-modal">
+  <div class="modal">
+    <h2>Add new nurse 🐾</h2>
+    <div class="form-grid">
+      <div class="form-group"><label>First name</label><input type="text" id="new-first" placeholder="e.g. Maria"></div>
+      <div class="form-group"><label>Last name</label><input type="text" id="new-last" placeholder="e.g. Santos"></div>
+      <div class="form-group form-full"><label>Role / Department</label><input type="text" id="new-role" placeholder="e.g. ER Technician"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('add-nurse-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addNurse()">Add nurse</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT ACTIVITIES MODAL -->
+<div class="modal-overlay" id="edit-activity-modal">
+  <div class="modal">
+    <h2>Edit activities & points</h2>
+    <div id="edit-activity-list"></div>
+    <div class="paw-divider">🐾</div>
+    <p style="font-size:15px;font-weight:700;margin-bottom:1rem;">Add new activity</p>
+    <div class="form-grid">
+      <div class="form-group"><label>Activity name</label><input type="text" id="new-action-name" placeholder="e.g. Night shift coverage"></div>
+      <div class="form-group"><label>Points</label><input type="number" id="new-action-pts" placeholder="e.g. 20"></div>
+      <div class="form-group form-full"><label>Category tag</label><input type="text" id="new-action-tag" placeholder="e.g. Improves coverage"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('edit-activity-modal')">Done</button>
+      <button class="btn btn-primary" onclick="addNewActivity()">Add activity</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT REWARDS MODAL -->
+<div class="modal-overlay" id="edit-reward-modal">
+  <div class="modal">
+    <h2>Edit rewards catalog</h2>
+    <div id="edit-reward-list"></div>
+    <div class="paw-divider">🐾</div>
+    <p style="font-size:15px;font-weight:700;margin-bottom:1rem;">Add new reward</p>
+    <div class="form-grid">
+      <div class="form-group"><label>Reward name</label><input type="text" id="new-reward-name" placeholder="e.g. Gym membership"></div>
+      <div class="form-group"><label>Level (1–5)</label><select id="new-reward-level"><option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option><option value="4">Level 4</option><option value="5">Level 5</option></select></div>
+      <div class="form-group form-full"><label>Description</label><textarea id="new-reward-desc" rows="2" placeholder="What does this reward include?"></textarea></div>
+      <div class="form-group form-full"><label>Tags (comma separated)</label><input type="text" id="new-reward-tags" placeholder="e.g. +1 PTO day, $750 bonus"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('edit-reward-modal')">Done</button>
+      <button class="btn btn-primary" onclick="addNewReward()">Add reward</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CREDS = [
+  { u: 'manager', p: 'VEG2025!' },
+  { u: 'admin', p: 'Cultivate+1' },
+  { u: 'vegmanager', p: 'Paws2025' },
+];
+const MQ = [
+  { t: '"Every paw print matters. The growth of each nurse is the heartbeat of VEG."', a: '— VEG Culture' },
+  { t: '"We don\'t just treat pets — we build the humans who do it better every day."', a: '— VEG Mission' },
+  { t: '"A team that grows together, stays together. Invest in your people."', a: '— VEG Leadership' },
+  { t: '"Emergency medicine is hard. The people who choose it are extraordinary."', a: '— VEG ER for Pets' },
+];
+const RQ = [
+  { t: '"Growth isn\'t a bonus — it\'s the reward itself."', a: '— VEG Cultivate+' },
+  { t: '"Your next level isn\'t given. It\'s earned — one case, one skill, one paw at a time."', a: '— VEG Culture' },
+  { t: '"The best version of VEG is built on the best version of you."', a: '— VEG Mission' },
+];
+const LEVELS = [
+  { level:1, label:'L1', min:0, max:249, baseBump:'Hire rate', cls:'l1' },
+  { level:2, label:'L2', min:250, max:599, baseBump:'+$1.00/hr', cls:'l2' },
+  { level:3, label:'L3', min:600, max:999, baseBump:'+$1.25/hr', cls:'l3' },
+  { level:4, label:'L4', min:1000, max:1499, baseBump:'+$1.50/hr', cls:'l4' },
+  { level:5, label:'L5', min:1500, max:999999, baseBump:'+$2.00/hr', cls:'l5' },
+];
+const DEFAULT_ACTIONS = [
+  { id:'a1', name:'50 Inpatient cases', pts:30, tag:'Costs align' },
+  { id:'a2', name:'Advanced certification', pts:100, tag:'Costs align · Reduces inflation' },
+  { id:'a3', name:'Mentor junior nurse', pts:40, tag:'Reduces inflation' },
+  { id:'a4', name:'Cultivate module', pts:15, tag:'Reduces inflation' },
+  { id:'a5', name:'Per diem shift', pts:5, tag:'Improves coverage' },
+];
+const DEFAULT_REWARDS = [
+  { id:'rw1', level:1, name:'Welcome to Cultivate+', desc:'Full access to the Cultivate learning platform, coursework, and skill sign-offs.', pts:'0 pts required', tags:['Cultivate access','$500 one-time bonus'] },
+  { id:'rw2', level:2, name:'+1 PTO day', desc:'An extra paid day off added to your annual balance, plus a one-time bonus for reaching this milestone.', pts:'250 pts required', tags:['+1 PTO day','$750 one-time bonus','+$1.00/hr base bump'] },
+  { id:'rw3', level:3, name:'Shift priority', desc:'Priority scheduling access so you can lock in shifts that fit your life first.', pts:'600 pts required', tags:['Shift priority','$1,250 one-time bonus','+$1.25/hr base bump'] },
+  { id:'rw4', level:4, name:'Internal recognition', desc:"Featured in VEG's internal newsletter, spotlighting your clinical growth and leadership.", pts:'1,000 pts required', tags:['Newsletter feature','$2,000 one-time bonus','+$1.50/hr base bump'] },
+  { id:'rw5', level:5, name:'Employee Assistance Program', desc:'Full EAP: confidential counseling, 24-hr support line, emergency emotional support, and web-based resources.', pts:'1,500 pts required', tags:['Full EAP access','$3,000 one-time bonus','+$2.00/hr base bump'] },
+];
+
+let nurses = JSON.parse(localStorage.getItem('cvp_nurses') || '[]');
+let log = JSON.parse(localStorage.getItem('cvp_log') || '[]');
+let actions = JSON.parse(localStorage.getItem('cvp_actions') || JSON.stringify(DEFAULT_ACTIONS));
+let rewards = JSON.parse(localStorage.getItem('cvp_rewards') || JSON.stringify(DEFAULT_REWARDS));
+let selAction = null, selNurseModal = null;
+
+function save() {
+  localStorage.setItem('cvp_nurses', JSON.stringify(nurses));
+  localStorage.setItem('cvp_log', JSON.stringify(log));
+  localStorage.setItem('cvp_actions', JSON.stringify(actions));
+  localStorage.setItem('cvp_rewards', JSON.stringify(rewards));
+}
+
+function doLogin() {
+  const u = document.getElementById('login-username').value.trim();
+  const p = document.getElementById('login-password').value;
+  if (CREDS.find(c => c.u === u && c.p === p)) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app-shell').classList.add('active');
+    document.getElementById('nav-username').textContent = '👤 ' + u;
+    document.getElementById('login-error').style.display = 'none';
+    initApp();
+  } else {
+    document.getElementById('login-error').style.display = 'block';
+  }
+}
+
+function doLogout() {
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app-shell').classList.remove('active');
+  document.getElementById('login-username').value = '';
+  document.getElementById('login-password').value = '';
+}
+
+document.getElementById('login-password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+function getLevel(pts) { return LEVELS.find(l => pts >= l.min && pts <= l.max) || LEVELS[0]; }
+function initials(n) { return (n.first[0] + n.last[0]).toUpperCase(); }
+
+function initDemoData() {
+  if (nurses.length) return;
+  nurses = [
+    { id:1, first:'Maria', last:'Santos', role:'ER Technician', points:780 },
+    { id:2, first:'James', last:'Park', role:'Nursing Lead', points:1340 },
+    { id:3, first:'Ava', last:'Chen', role:'ER Technician', points:210 },
+    { id:4, first:'Devon', last:'Wright', role:'ER Nurse', points:620 },
+    { id:5, first:'Sofia', last:'Ruiz', role:'ER Nurse', points:1510 },
+  ];
+  save();
+}
+
+function initQuotes(quotes, textId, authorId, dotsId) {
+  let i = 0;
+  function render() {
+    document.getElementById(textId).textContent = quotes[i].t;
+    document.getElementById(authorId).textContent = quotes[i].a;
+    const d = document.getElementById(dotsId);
+    d.innerHTML = quotes.map((_, j) => `<button class="quote-dot ${j===i?'active':''}" onclick="void(0)"></button>`).join('');
+    d.querySelectorAll('.quote-dot').forEach((btn, j) => btn.onclick = () => { i = j; render(); });
+  }
+  render();
+  setInterval(() => { i = (i + 1) % quotes.length; render(); }, 6000);
+}
+
+function initApp() {
+  initDemoData();
+  renderMetrics(); renderNurseTable(); renderLogPage(); renderRewards();
+  initQuotes(MQ, 'mq-text', 'mq-author', 'mq-dots');
+  initQuotes(RQ, 'rq-text', 'rq-author', 'rq-dots');
+}
+
+function renderMetrics() {
+  const total = nurses.length;
+  const avg = total ? Math.round(nurses.reduce((s,n)=>s+n.points,0)/total) : 0;
+  const l5 = nurses.filter(n=>getLevel(n.points).level===5).length;
+  const totalPts = nurses.reduce((s,n)=>s+n.points,0);
+  document.getElementById('overview-metrics').innerHTML = `
+    <div class="metric"><div class="metric-label">Total nurses</div><div class="metric-value blue">${total}</div></div>
+    <div class="metric"><div class="metric-label">Avg. points</div><div class="metric-value">${avg}</div></div>
+    <div class="metric"><div class="metric-label">Level 5 experts</div><div class="metric-value red">${l5}</div></div>
+    <div class="metric"><div class="metric-label">Total points earned</div><div class="metric-value">${totalPts.toLocaleString()}</div></div>`;
+}
+
+function renderNurseTable() {
+  const q = (document.getElementById('nurse-search')||{value:''}).value.toLowerCase();
+  const rows = nurses.filter(n=>`${n.first} ${n.last} ${n.role}`.toLowerCase().includes(q));
+  const tbody = document.getElementById('nurse-table-body');
+  if (!rows.length) { tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:#8a96a4;padding:2rem;">No nurses found</td></tr>'; return; }
+  tbody.innerHTML = rows.map(n => {
+    const lv = getLevel(n.points);
+    const nxt = LEVELS[lv.level] || null;
+    const prog = nxt ? Math.round(((n.points-lv.min)/(lv.max-lv.min+1))*100) : 100;
+    const toNext = nxt ? (lv.max+1-n.points) : 0;
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:12px;"><div class="nurse-avatar" style="width:36px;height:36px;font-size:13px;">${initials(n)}</div><div><div style="font-weight:600;">${n.first} ${n.last}</div><div style="font-size:12px;color:#8a96a4;">${n.role}</div></div></div></td>
+      <td><span class="level-badge ${lv.cls}">${lv.label}</span></td>
+      <td><strong>${n.points.toLocaleString()}</strong></td>
+      <td><div class="progress-wrap"><div class="progress-bar" style="width:${Math.min(prog,100)}%"></div></div><div style="font-size:11px;color:#8a96a4;margin-top:3px;">${nxt?toNext+' pts to L'+nxt.level:'Max level 🐾'}</div></td>
+      <td style="color:#185fa5;font-weight:600;">${lv.baseBump}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="openNurseDetail(${n.id})">View</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function openNurseDetail(id) {
+  const n = nurses.find(x=>x.id===id);
+  selNurseModal = id;
+  const lv = getLevel(n.points);
+  const nxt = LEVELS[lv.level]||null;
+  const prog = nxt ? Math.round(((n.points-lv.min)/(lv.max-lv.min+1))*100) : 100;
+  const toNext = nxt ? (lv.max+1-n.points) : 0;
+  const rw = rewards.find(r=>r.level===lv.level);
+  const recent = log.filter(l=>l.nid===id).slice(0,5);
+  document.getElementById('nurse-modal-content').innerHTML = `
+    <div style="display:flex;align-items:center;gap:1.5rem;margin-bottom:2rem;">
+      <div class="nurse-avatar" style="width:70px;height:70px;font-size:24px;">${initials(n)}</div>
+      <div><h2 style="font-size:22px;font-weight:700;margin-bottom:0;">${n.first} ${n.last}</h2><p style="color:#5a6a7a;font-size:14px;">${n.role}</p><span class="level-badge ${lv.cls}" style="margin-top:8px;display:inline-flex;">${lv.label}</span></div>
+    </div>
+    <div class="metrics" style="margin-bottom:1.5rem;">
+      <div class="metric"><div class="metric-label">Total points</div><div class="metric-value red">${n.points.toLocaleString()}</div></div>
+      <div class="metric"><div class="metric-label">Level</div><div class="metric-value blue">${lv.label}</div></div>
+      <div class="metric"><div class="metric-label">Base bump</div><div class="metric-value" style="font-size:20px;">${lv.baseBump}</div></div>
+    </div>
+    <div style="margin-bottom:1.5rem;">
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:#5a6a7a;margin-bottom:6px;"><span>Progress to ${nxt?'L'+nxt.level:'max'}</span><span>${nxt?toNext+' pts remaining':'🐾 Expert level!'}</span></div>
+      <div class="progress-wrap" style="width:100%;height:12px;"><div class="progress-bar" style="width:${Math.min(prog,100)}%"></div></div>
+    </div>
+    ${rw?`<div style="margin-bottom:1rem;"><div style="font-size:13px;font-weight:600;color:#5a6a7a;margin-bottom:8px;">CURRENT UNLOCK</div><div style="background:#f0f6ff;border-radius:8px;padding:10px 14px;font-size:14px;color:#185fa5;font-weight:600;">${rw.name}</div></div>`:''}
+    ${recent.length?`<div><div style="font-size:13px;font-weight:600;color:#5a6a7a;margin-bottom:8px;">RECENT ACTIVITY</div>${recent.map(l=>`<div class="activity-item"><div class="activity-dot"></div><div class="activity-text">${l.act}</div><div class="activity-pts-badge">+${l.pts}</div></div>`).join('')}</div>`:''}`;
+  openModal('nurse-modal');
+}
+
+function goLogForNurse() {
+  closeModal('nurse-modal');
+  showPage('log','tab-log');
+  setTimeout(()=>{ const s=document.getElementById('log-nurse-select'); if(s){s.value=selNurseModal;s.dispatchEvent(new Event('change'));} },100);
+}
+
+function addNurse() {
+  const first=document.getElementById('new-first').value.trim();
+  const last=document.getElementById('new-last').value.trim();
+  const role=document.getElementById('new-role').value.trim()||'ER Nurse';
+  if(!first||!last){showToast('Please enter first and last name');return;}
+  nurses.push({id:Date.now(),first,last,role,points:0});
+  save();
+  ['new-first','new-last','new-role'].forEach(id=>document.getElementById(id).value='');
+  closeModal('add-nurse-modal');
+  renderNurseTable(); renderMetrics(); renderLogPage();
+  showToast(`🐾 ${first} ${last} added!`);
+}
+
+function renderLogPage() {
+  const sel=document.getElementById('log-nurse-select');
+  if(!sel)return;
+  sel.innerHTML='<option value="">-- Choose a nurse --</option>'+nurses.map(n=>`<option value="${n.id}">${n.first} ${n.last}</option>`).join('');
+  sel.onchange=updateConfirm;
+  document.getElementById('action-grid').innerHTML=actions.map(a=>`
+    <button class="action-card" id="ac-${a.id}" onclick="selectAction('${a.id}')">
+      <div class="action-pts">+${a.pts} pts</div>
+      <div class="action-name">${a.name}</div>
+      <div class="action-tag">${a.tag}</div>
+    </button>`).join('');
+  selAction=null;
+  document.getElementById('log-confirm-card').style.display='none';
+}
+
+function selectAction(id) {
+  selAction=actions.find(a=>a.id==id);
+  document.querySelectorAll('.action-card').forEach(c=>c.classList.remove('selected'));
+  const el=document.getElementById('ac-'+id);
+  if(el)el.classList.add('selected');
+  updateConfirm();
+}
+
+function updateConfirm() {
+  const nid=parseInt(document.getElementById('log-nurse-select').value);
+  const nurse=nurses.find(n=>n.id===nid);
+  if(!nurse||!selAction){document.getElementById('log-confirm-card').style.display='none';return;}
+  document.getElementById('log-confirm-card').style.display='block';
+  document.getElementById('log-summary').innerHTML=`Awarding <strong style="color:#c8102e;">+${selAction.pts} points</strong> to <strong>${nurse.first} ${nurse.last}</strong> for <strong>${selAction.name}</strong>.`;
+}
+
+function submitPoints() {
+  const nid=parseInt(document.getElementById('log-nurse-select').value);
+  const nurse=nurses.find(n=>n.id===nid);
+  if(!nurse||!selAction)return;
+  const prevLv=getLevel(nurse.points).level;
+  nurse.points+=selAction.pts;
+  const newLv=getLevel(nurse.points).level;
+  log.unshift({nid,act:selAction.name,pts:selAction.pts,date:new Date().toISOString()});
+  if(log.length>100)log.pop();
+  save();
+  showToast(newLv>prevLv?`🐾 ${nurse.first} leveled up to L${newLv}!`:`+${selAction.pts} pts awarded to ${nurse.first}!`);
+  renderLogPage(); renderNurseTable(); renderMetrics();
+}
+
+function renderRewards() {
+  document.getElementById('rewards-grid').innerHTML=rewards.map(r=>`
+    <div class="reward-card r${r.level}">
+      <div class="reward-level">Level ${r.level}</div>
+      <h3>${r.name}</h3><p>${r.desc}</p>
+      <div class="reward-pts-req">${r.pts}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;">${(r.tags||[]).map(t=>`<span class="reward-tag">${t}</span>`).join('')}</div>
+    </div>`).join('');
+}
+
+function openEditActivities() {
+  document.getElementById('edit-activity-list').innerHTML=actions.map((a,i)=>`
+    <div class="edit-item">
+      <div class="edit-item-info"><div class="edit-item-name">${a.name}</div><div class="edit-item-sub">${a.tag}</div></div>
+      <input type="number" value="${a.pts}" style="width:70px;padding:6px;border:1px solid #e8edf2;border-radius:6px;font-size:14px;" onchange="actions[${i}].pts=parseInt(this.value)||0;save();renderLogPage();">
+      <button class="btn btn-danger btn-sm" onclick="actions.splice(${i},1);save();openEditActivities();renderLogPage();">✕</button>
+    </div>`).join('');
+  openModal('edit-activity-modal');
+}
+
+function addNewActivity() {
+  const name=document.getElementById('new-action-name').value.trim();
+  const pts=parseInt(document.getElementById('new-action-pts').value)||0;
+  const tag=document.getElementById('new-action-tag').value.trim()||'General';
+  if(!name){showToast('Please enter an activity name');return;}
+  actions.push({id:'c'+Date.now(),name,pts,tag});
+  save();
+  ['new-action-name','new-action-pts','new-action-tag'].forEach(id=>document.getElementById(id).value='');
+  openEditActivities(); renderLogPage();
+  showToast('Activity added!');
+}
+
+function openEditRewards() {
+  document.getElementById('edit-reward-list').innerHTML=rewards.map((r,i)=>`
+    <div class="edit-item">
+      <div class="edit-item-info"><div class="edit-item-name">${r.name}</div><div class="edit-item-sub">Level ${r.level} · ${r.pts}</div></div>
+      <button class="btn btn-danger btn-sm" onclick="rewards.splice(${i},1);save();openEditRewards();renderRewards();">✕</button>
+    </div>`).join('');
+  openModal('edit-reward-modal');
+}
+
+function addNewReward() {
+  const name=document.getElementById('new-reward-name').value.trim();
+  const level=parseInt(document.getElementById('new-reward-level').value);
+  const desc=document.getElementById('new-reward-desc').value.trim();
+  const tags=document.getElementById('new-reward-tags').value.split(',').map(t=>t.trim()).filter(Boolean);
+  if(!name){showToast('Please enter a reward name');return;}
+  const lv=LEVELS[level-1];
+  rewards.push({id:'c'+Date.now(),level,name,desc,pts:lv.min+' pts required',tags});
+  rewards.sort((a,b)=>a.level-b.level);
+  save();
+  ['new-reward-name','new-reward-desc','new-reward-tags'].forEach(id=>document.getElementById(id).value='');
+  openEditRewards(); renderRewards();
+  showToast('Reward added!');
+}
+
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+function showPage(name, tabId) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+  if(name==='log')renderLogPage();
+}
+</script>
+</body>
+</html>
